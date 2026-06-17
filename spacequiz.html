@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Science & Space Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #050d1a;
+      color: #e8f0ff;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, #0d2240 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, #0a1a35 0%, transparent 60%);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 40%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 60%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 25%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 75%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 85%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 90%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 55%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 30%, #c8d8ff 0%, transparent 100%);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(100,160,255,0.15);
+      border-radius: 20px;
+      padding: 40px 36px;
+      max-width: 600px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      backdrop-filter: blur(8px);
+    }
+
+    .header { text-align: center; margin-bottom: 32px; }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem;
+      color: #7eb8ff;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .header p { color: #6a85a8; font-size: 0.9rem; }
+
+    .progress-bar {
+      background: rgba(255,255,255,0.07);
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3a7bd5, #7eb8ff);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .question-num {
+      font-size: 0.78rem;
+      color: #4a6a9a;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #dceeff;
+      margin-bottom: 28px;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 12px; }
+
+    .option-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(100,160,255,0.2);
+      border-radius: 12px;
+      color: #c5d8f0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      padding: 14px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(100,160,255,0.1);
+      border-color: rgba(100,160,255,0.5);
+      transform: translateX(4px);
+    }
+    .option-btn.correct {
+      background: rgba(50,200,120,0.18);
+      border-color: #32c878;
+      color: #7effc0;
+    }
+    .option-btn.wrong {
+      background: rgba(220,80,80,0.18);
+      border-color: #dc5050;
+      color: #ffaaaa;
+    }
+    .option-btn:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      min-height: 40px;
+      color: #8ab0d8;
+      line-height: 1.5;
+    }
+
+    .next-btn {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #2a5fb0, #4a8fe0);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s, transform 0.1s;
+      display: none;
+    }
+    .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .score-screen { text-align: center; display: none; }
+    .score-screen .planet { font-size: 4rem; margin-bottom: 16px; }
+    .score-screen h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      color: #7eb8ff;
+      margin-bottom: 10px;
+    }
+    .score-screen .score-num {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 12px 0;
+    }
+    .score-screen .score-label { color: #6a85a8; font-size: 0.9rem; margin-bottom: 28px; }
+    .score-screen .verdict {
+      background: rgba(100,160,255,0.08);
+      border: 1px solid rgba(100,160,255,0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: #aac8f0;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .restart-btn {
+      background: linear-gradient(135deg, #2a5fb0, #4a8fe0);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .restart-btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div id="quiz-screen">
+    <div class="header">
+      <h1>🚀 Space Quiz</h1>
+      <p>Test your science & space knowledge</p>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="question-num" id="question-num">Question 1 of 8</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn">Next Question →</button>
+  </div>
+
+  <div class="score-screen" id="score-screen">
+    <div class="planet" id="score-planet">🪐</div>
+    <h2>Mission Complete!</h2>
+    <div class="score-num" id="score-num">0 / 8</div>
+    <div class="score-label">correct answers</div>
+    <div class="verdict" id="verdict"></div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 Try Again</button>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    { q: "How many planets are in our Solar System?", options: ["7","8","9","10"], answer: 1, fact: "There are 8 planets. Pluto was reclassified as a dwarf planet in 2006." },
+    { q: "What is the largest planet in our Solar System?", options: ["Saturn","Neptune","Jupiter","Uranus"], answer: 2, fact: "Jupiter is so massive that all other planets could fit inside it!" },
+    { q: "What is the speed of light approximately?", options: ["300,000 km/s","150,000 km/s","500,000 km/s","100,000 km/s"], answer: 0, fact: "Light travels at ~299,792 km/s — fast enough to circle Earth 7.5 times per second." },
+    { q: "Which gas makes up most of Earth's atmosphere?", options: ["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"], answer: 3, fact: "Nitrogen makes up about 78% of the air we breathe. Oxygen is only ~21%." },
+    { q: "What is a light-year?", options: ["A unit of time","A unit of distance","A unit of brightness","A unit of mass"], answer: 1, fact: "A light-year is the distance light travels in one year — about 9.46 trillion km!" },
+    { q: "Which planet is known as the Red Planet?", options: ["Venus","Mercury","Mars","Saturn"], answer: 2, fact: "Mars looks red because its surface is covered in iron oxide — basically rust!" },
+    { q: "What force keeps planets orbiting the Sun?", options: ["Magnetism","Gravity","Friction","Electricity"], answer: 1, fact: "Gravity is the invisible force that pulls objects with mass toward each other." },
+    { q: "How old is our Sun approximately?", options: ["1 million years","500 million years","4.6 billion years","10 billion years"], answer: 2, fact: "The Sun is about 4.6 billion years old and has enough fuel for another 5 billion years." }
+  ];
+
+  let current = 0, score = 0, answered = false;
+
+  function loadQuestion() {
+    const q = questions[current];
+    answered = false;
+    document.getElementById('question-num').textContent = `Question ${current + 1} of ${questions.length}`;
+    document.getElementById('question-text').textContent = q.q;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('progress-fill').style.width = (current / questions.length * 100) + '%';
+
+    const optionsEl = document.getElementById('options');
+    optionsEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(i);
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(index) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(btn => btn.disabled = true);
+    if (index === q.answer) {
+      buttons[index].classList.add('correct');
+      document.getElementById('feedback').innerHTML = `✅ Correct! <span style="color:#6a85a8">${q.fact}</span>`;
+      score++;
+    } else {
+      buttons[index].classList.add('wrong');
+      buttons[q.answer].classList.add('correct');
+      document.getElementById('feedback').innerHTML = `❌ Not quite. <span style="color:#6a85a8">${q.fact}</span>`;
+    }
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.style.display = 'block';
+    nextBtn.textContent = current < questions.length - 1 ? 'Next Question →' : 'See My Score 🚀';
+  }
+
+  document.getElementById('next-btn').onclick = () => {
+    current++;
+    if (current < questions.length) loadQuestion();
+    else showScore();
+  };
+
+  function showScore() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('score-screen').style.display = 'block';
+    document.getElementById('score-num').textContent = `${score} / ${questions.length}`;
+    const pct = score / questions.length;
+    const [planet, verdict] = pct === 1
+      ? ['🌟', "Perfect score! You're a true space explorer!"]
+      : pct >= 0.75 ? ['🚀', "Great job! You know your way around the cosmos."]
+      : pct >= 0.5 ? ['🪐', "Not bad! Keep exploring the universe."]
+      : ['🌍', "Keep learning — try again!"];
+    document.getElementById('score-planet').textContent = planet;
+    document.getElementById('verdict').textContent = verdict;
+  }
+
+  function restartQuiz() {
+    current = 0; score = 0;
+    document.getElementById('score-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+</body>
+</html>
